@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anciens des anciennes promos — Inscription aux blocs</title>
+<title>Anciennes Promos : Le collectif continue — Inscription aux blocs</title>
 <style>
   :root{
     --navy:#0B2B4C; --orange:#ED7D31; --blue:#1F5AA6; --gray:#5B6770; --bg:#EEF2F6;
@@ -85,7 +85,7 @@
 <header>
   <div class="wrap">
     <div class="kicker">Executive Master · Management &amp; Coaching : Piloter la haute performance</div>
-    <h1><span id="h-anciens">Anciennes promos</span> : <span class="accent">le collectif continue.</span></h1>
+    <h1><span id="h-anciens">Anciennes Promos</span> : <span class="accent">Le collectif continue</span></h1>
     <p>Dauphine-PSL · Dojo Academy · France Judo — Programme prévisionnel <span id="h-edition">2027</span></p>
   </div>
 </header>
@@ -266,7 +266,7 @@ function libellePromos(promos){
 
 function appliquerConfig(){
   const c = CONFIG;
-  $("#h-anciens").textContent = "Anciens des anciennes promos";
+  $("#h-anciens").textContent = "Anciennes Promos";
   $("#h-edition").textContent = c.edition;
   $("#i-vecu").textContent = c.promos.length === 1 ? "la " + c.promos[0] : "l'Executive Master";
   $("#i-promo").textContent = c.promoEnCours;
@@ -277,7 +277,7 @@ function appliquerConfig(){
   const total = MAX_TITULAIRES + MAX_REMPLACANTS;
   $("#p-places").textContent = `${total} places par bloc`;
   $("#p-repartition").textContent = `${MAX_TITULAIRES} titulaire${MAX_TITULAIRES>1?"s":""} + ${MAX_REMPLACANTS} remplaçant${MAX_REMPLACANTS>1?"s":""}`;
-  document.title = `Anciens des anciennes promos — Inscription aux blocs ${c.edition}`;
+  document.title = `Anciennes Promos : Le collectif continue — Inscription aux blocs ${c.edition}`;
   const sel = $("#promo");
   sel.innerHTML = c.promos.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
   $("#bloc-promo").style.display = c.promos.length > 1 ? "block" : "none";

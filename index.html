@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anciens de l'Executive Master — Inscription aux blocs</title>
+<style>
+  :root{
+    --navy:#0B2B4C; --orange:#ED7D31; --blue:#1F5AA6; --gray:#5B6770; --bg:#EEF2F6;
+    --line:#D6DDE5; --ok:#2E7D4F; --warn:#B35C14; --ko:#A33A3A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:#1c2733;line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:28px 20px 34px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header .kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#C9D6E5}
+  header h1{margin:6px 0 4px;font-size:30px;line-height:1.2}
+  header h1 .accent{color:var(--orange)}
+  header p{margin:0;color:#DCE5EF;font-size:15px}
+  .intro{background:#fff;border-left:5px solid var(--orange);margin:-18px auto 28px;padding:18px 22px;border-radius:6px;box-shadow:0 2px 10px rgba(11,43,76,.08)}
+  .intro p{margin:4px 0}
+  .intro strong{color:var(--navy)}
+  .rules{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .pill{font-size:13px;background:var(--bg);border:1px solid var(--line);padding:4px 10px;border-radius:999px;color:var(--navy)}
+  h2{color:var(--navy);font-size:20px;margin:26px 0 12px}
+  .module{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 8px}
+  .bloc{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;overflow:hidden;transition:border-color .15s, box-shadow .15s}
+  .bloc.selected{border-color:var(--orange);box-shadow:0 0 0 2px rgba(237,125,49,.25)}
+  .bloc.full{opacity:.7}
+  .bloc-head{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;cursor:pointer}
+  .bloc.full .bloc-head{cursor:not-allowed}
+  .bloc-head input{margin-top:5px;width:20px;height:20px;accent-color:var(--orange);flex:none}
+  .bloc-title{flex:1}
+  .bloc-title .num{font-weight:700;color:var(--orange);font-size:14px;letter-spacing:.05em}
+  .bloc-title h3{margin:2px 0 0;font-size:18px;color:var(--navy)}
+  .places{text-align:right;flex:none;font-size:13px;color:var(--gray)}
+  .dots{display:flex;gap:6px;justify-content:flex-end;margin-bottom:4px}
+  .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy)}
+  .dot.taken{background:var(--navy)}
+  .dot.sub{border-style:dashed;border-color:var(--orange)}
+  .dot.sub.taken{background:var(--orange);border-style:solid}
+  .sessions{border-top:1px solid var(--line);padding:4px 18px 14px 52px}
+  .session{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .session:last-child{border-bottom:0}
+  .date{font-weight:600;color:var(--blue);font-size:14px}
+  .session .contenu{font-size:14px}
+  .session .contenu em{color:var(--gray);font-style:normal;font-size:13px;display:block}
+  .volume{font-size:13px;color:var(--gray);margin-top:3px}
+  .pitch{font-size:14px;margin:12px 0 4px}
+  .pitch b{color:var(--navy)}
+  .note{font-size:13px;color:var(--gray);font-style:italic;margin:4px 0 0}
+  form.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:8px 0 40px}
+  label{display:block;font-weight:600;color:var(--navy);font-size:14px;margin:12px 0 4px}
+  select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:15px;background:#fff}
+  .ferme{background:#fff;border-left:5px solid var(--gray);padding:18px 22px;border-radius:6px;margin:8px 0 40px;display:none}
+  input[type=text],input[type=email]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:15px}
+  input[type=text]:focus,input[type=email]:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hp{position:absolute;left:-9999px}
+  .engage{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:18px;padding:12px 14px;background:var(--bg);border-radius:6px;cursor:pointer}
+  .engage input{width:18px;height:18px;margin-top:2px;accent-color:var(--orange);flex:none}
+  .choix{margin-top:14px;font-size:14px;color:var(--gray)}
+  button{margin-top:18px;background:var(--orange);color:#fff;border:0;border-radius:6px;padding:13px 22px;font-size:16px;font-weight:600;cursor:pointer}
+  button:disabled{background:#c9ced4;cursor:not-allowed}
+  .msg{margin-top:16px;padding:14px 16px;border-radius:6px;font-size:15px;display:none}
+  .msg.show{display:block}
+  .msg.ok{background:#E8F4EC;border:1px solid #BFE0CB}
+  .msg.err{background:#F8E9E9;border:1px solid #E7C4C4;color:var(--ko)}
+  .msg ul{margin:6px 0 0;padding-left:20px}
+  .s-titulaire{color:var(--ok);font-weight:600}
+  .s-remplacant{color:var(--warn);font-weight:600}
+  .s-complet,.s-deja{color:var(--ko);font-weight:600}
+  .demo{background:#FFF6EC;border:1px dashed var(--orange);color:var(--warn);font-size:13px;padding:8px 12px;border-radius:6px;margin-bottom:14px;display:none}
+  footer{background:var(--gray);color:#fff;font-size:13px;padding:14px 0;text-align:center}
+  @media (max-width:640px){
+    .grid2{grid-template-columns:1fr}
+    .session{grid-template-columns:1fr;gap:2px}
+    .sessions{padding-left:18px}
+    header h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Executive Master · Management &amp; Coaching : Piloter la haute performance</div>
+    <h1><span id="h-anciens">Anciens de la Promo 1</span> : <span class="accent">le collectif continue.</span></h1>
+    <p>Dauphine-PSL · Dojo Academy · France Judo — Programme prévisionnel <span id="h-edition">2027</span></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p>Vous avez vécu <span id="i-vecu">la Promo 1</span>. Vous connaissez l'exigence. Vous connaissez le collectif.</p>
+    <p>Cette année, la <span id="i-promo">Promo 2</span> vous ouvre ses portes. <strong><span id="i-blocs">Revenez sur un ou deux blocs de compétences.</span></strong> Pour revoir les outils, les pratiquer autrement, et transmettre.</p>
+    <div class="rules">
+      <span class="pill" style="background:var(--orange);color:#fff;border-color:var(--orange)">Gratuit pour les anciens</span>
+      <span class="pill" id="p-max"></span>
+      <span class="pill" id="p-places"></span>
+      <span class="pill" id="p-repartition"></span>
+      <span class="pill">Premier inscrit, premier servi</span>
+      <span class="pill" style="border-color:var(--navy);font-weight:600">Présence obligatoire sur toutes les sessions du bloc</span>
+    </div>
+  </section>
+
+  <div class="demo" id="demo">Mode aperçu : l'adresse du script Google n'est pas encore renseignée. Les inscriptions ne sont pas enregistrées.</div>
+
+  <h2>1. Choisissez votre ou vos blocs</h2>
+  <div id="blocs"></div>
+  <p class="note">Programme prévisionnel, susceptible d'évoluer.</p>
+
+  <h2>2. Inscrivez-vous</h2>
+  <div class="ferme" id="ferme"><b>Les inscriptions sont fermées pour cette édition.</b><br>Pour toute question : christophe.massina@ffjudo.com</div>
+  <form class="panel" id="form" novalidate>
+    <div class="grid2">
+      <div>
+        <label for="nom">Prénom et nom</label>
+        <input type="text" id="nom" name="nom" autocomplete="name" required>
+      </div>
+      <div>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+      </div>
+    </div>
+    <div id="bloc-promo" style="display:none">
+      <label for="promo">Votre promotion</label>
+      <select id="promo" name="promo"></select>
+    </div>
+    <input type="text" class="hp" id="site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="engage"><input type="checkbox" id="engagement"> Je m'engage à être présent·e sur toutes les sessions du ou des blocs choisis.</label>
+    <div class="choix" id="choix">Aucun bloc sélectionné.</div>
+    <button type="submit" id="btn" disabled>Je m'inscris</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</main>
+
+<footer>Executive Master « Piloter la haute performance » · Université Paris Dauphine-PSL × Dojo Academy · France Judo</footer>
+
+<script>
+/* ============ À RENSEIGNER APRÈS DÉPLOIEMENT DU SCRIPT GOOGLE ============ */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHRnwmqIDjcSSuxGwu1dy6CveQ_UNQAcIqLNGAngNfqj_qptO4Kwdi053-mhe610xl/exec"; // ex : "https://script.google.com/macros/s/XXXXXXXX/exec"
+/* ======================================================================== */
+
+/* Valeurs par défaut (mode aperçu). Une fois le script branché, TOUT vient de la Google Sheet :
+   paramètres de l'année, programme des blocs et sessions, places restantes. */
+let MAX_TITULAIRES = 2, MAX_REMPLACANTS = 1, MAX_BLOCS_PAR_PERSONNE = 2;
+let CONFIG = { edition:"2027", promoEnCours:"Promo 2", promos:["Promo 1"], ouvert:true };
+
+let BLOCS = [
+  { id:1, module:"Module 2 — Communication et développement du potentiel", num:"Bloc 1 · Module 2",
+    titre:"Optimiser la communication pour un accompagnement écologique et performant",
+    volume:"9 jours · 63 h · Janvier, février et mars 2027",
+    pitch:"C'est le socle. On y travaille l'écoute, le questionnement, le choix des mots, l'assertivité et le feedback. On apprend aussi à reconnaître ses émotions et celles des autres, et à aider un collaborateur à travailler avec.",
+    competence:"instaurer une relation claire et de confiance, y compris dans les situations difficiles.",
+    sessions:[
+      { dates:"12 au 14 janvier 2027", theme:"Les fondamentaux de la communication", qui:"Flore Tairraz"},
+      { dates:"2 au 4 février 2027", theme:"Les fondamentaux de la communication", qui:"Flore Tairraz"},
+      { dates:"9 au 11 mars 2027", theme:"Intelligence émotionnelle", qui:"Charlotte Taffin"}
+    ]},
+  { id:2, module:"Module 2 — Communication et développement du potentiel", num:"Bloc 2 · Module 2",
+    titre:"L'optimisation humaine : libérer le potentiel individuel et améliorer la performance collective",
+    volume:"6 jours · 42 h · Juin et septembre 2027",
+    pitch:"On découvre les techniques de préparation mentale utilisées dans le haut niveau : respiration, techniques d'optimisation du potentiel, autohypnose, projection mentale de la réussite. Puis on passe de l'individu au collectif : donner un cap, mobiliser, organiser la coopération.",
+    competence:"savoir se préparer soi-même et préparer une équipe à performer.",
+    sessions:[
+      { dates:"8 au 10 juin 2027", theme:"L'optimisation du potentiel", qui:"Jonathan Bel Legroux et Pierre Pilat"},
+      { dates:"7 au 9 septembre 2027", theme:"Optimisation collective et dynamique d'équipe", qui:"Laurent Méseguer"}
+    ]},
+  { id:3, module:"Module 3 — Leadership stratégique en environnements complexes", num:"Bloc 3 · Module 3",
+    titre:"Négocier et manager dans un contexte à fort enjeu",
+    volume:"6 jours · 42 h · Avril et mai 2027",
+    pitch:"On apprend une méthode de préparation à la négociation, la lecture des profils et du non-verbal, et l'approche systémique des relations. La dernière journée se passe en cellule de crise, en conditions proches du réel.",
+    competence:"garder de la lucidité et de l'influence quand la tension monte.",
+    sessions:[
+      { dates:"20 au 22 avril 2027", theme:"Les bases de la négociation et du profilage", qui:"David Corona et Anne-Gervaise Vendange"},
+      { dates:"18 au 20 mai 2027", theme:"La systémie dans les relations", qui:"David Corona et Anne-Gervaise Vendange"}
+    ]},
+  { id:4, module:"Module 3 — Leadership stratégique en environnements complexes", num:"Bloc 4 · Module 3",
+    titre:"Conduire le changement",
+    volume:"6 jours · 42 h · Juillet et octobre 2027",
+    pitch:"Des intervenants issus de la cuisine, du BMX, du water-polo et de la Patrouille de France partagent la façon dont ils ont conduit le changement dans leur univers. On travaille aussi sur les résistances au changement et sur la prise de parole.",
+    competence:"accompagner une équipe dans une transition et porter un message qui engage.",
+    sessions:[
+      { dates:"6 au 8 juillet 2027", theme:"Conduire le changement : regards croisés", qui:"Thierry Marx, Julien Sastre, Thierry Dumaine et Florian Bruzzo"},
+      { dates:"5 au 7 octobre 2027", theme:"Résistances, cap et prise de parole", qui:"Romain Bethoux, Elisa Stoppa et Anne-Valérie Soler"}
+    ]}
+];
+
+let etat = {};            // { "1": {titulaires:n, remplacants:m}, ... }
+const selection = new Set();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function compte(id){ return etat[id] || {titulaires:0, remplacants:0}; }
+function estComplet(id){ const c = compte(id); return c.titulaires >= MAX_TITULAIRES && c.remplacants >= MAX_REMPLACANTS; }
+
+function libellePlaces(id){
+  const c = compte(id);
+  const t = MAX_TITULAIRES - c.titulaires, r = MAX_REMPLACANTS - c.remplacants;
+  if (t > 0) return `${t} place${t>1?'s':''} titulaire${t>1?'s':''}`;
+  if (r > 0) return `Place de remplaçant`;
+  return `Complet`;
+}
+
+function render(){
+  let html = "", lastModule = "";
+  BLOCS.forEach(b => {
+    if (b.module !== lastModule){ html += `<div class="module">${esc(b.module)}</div>`; lastModule = b.module; }
+    const c = compte(b.id), sel = selection.has(b.id);
+    const full = estComplet(b.id) || (!sel && selection.size >= MAX_BLOCS_PAR_PERSONNE);
+    let dots = "";
+    for (let i=0;i<MAX_TITULAIRES;i++) dots += `<span class="dot ${i<c.titulaires?'taken':''}" title="Titulaire"></span>`;
+    for (let i=0;i<MAX_REMPLACANTS;i++) dots += `<span class="dot sub ${i<c.remplacants?'taken':''}" title="Remplaçant"></span>`;
+    html += `
+    <div class="bloc ${sel?'selected':''} ${full?'full':''}" data-id="${b.id}">
+      <div class="bloc-head">
+        <input type="checkbox" ${sel?'checked':''} ${full?'disabled':''} aria-label="Bloc ${b.id}">
+        <div class="bloc-title"><div class="num">${esc(b.num.toUpperCase())}</div><h3>${esc(b.titre)}</h3><div class="volume">${esc(b.volume)}</div></div>
+        <div class="places"><div class="dots">${dots}</div>${libellePlaces(b.id)}</div>
+      </div>
+      <div class="sessions">
+        <p class="pitch">${esc(b.pitch)}</p>
+        <p class="pitch"><b>La compétence visée :</b> ${esc(b.competence)}</p>
+        ${b.sessions.map(s => `
+          <div class="session"><div class="date">${esc(s.dates)}</div>
+          <div class="contenu"><b>${esc(s.theme)}</b><em>${esc(s.qui)}</em></div></div>`).join("")}
+      </div>
+    </div>`;
+  });
+  $("#blocs").innerHTML = html;
+  document.querySelectorAll(".bloc").forEach(el => {
+    el.querySelector(".bloc-head").addEventListener("click", ev => {
+      const id = Number(el.dataset.id);
+      if (selection.has(id)) selection.delete(id);
+      else {
+        if (estComplet(id) || selection.size >= MAX_BLOCS_PAR_PERSONNE) return;
+        selection.add(id);
+      }
+      render();
+    });
+  });
+  majChoix();
+}
+
+function majChoix(){
+  const ids = [...selection].sort();
+  $("#choix").textContent = ids.length
+    ? `Sélection : ${ids.map(i=>"Bloc "+i).join(", ")}${ids.length >= MAX_BLOCS_PAR_PERSONNE ? " (maximum atteint)" : ""}`
+    : `Aucun bloc sélectionné. ${MAX_BLOCS_PAR_PERSONNE > 1 ? MAX_BLOCS_PAR_PERSONNE + " blocs maximum." : "Un bloc maximum."}`;
+  $("#btn").disabled = ids.length === 0;
+}
+
+function message(html, type){
+  const m = $("#msg"); m.className = `msg show ${type}`; m.innerHTML = html;
+}
+
+const nombre = n => ["zéro","un","deux","trois","quatre","cinq"][n] || String(n);
+
+function libellePromos(promos){
+  if (promos.length === 1) return "de la " + promos[0];
+  const nums = promos.map(p => p.replace(/^promo\s*/i, ""));
+  return "des Promos " + nums.slice(0,-1).join(", ") + " et " + nums.slice(-1);
+}
+
+function appliquerConfig(){
+  const c = CONFIG;
+  $("#h-anciens").textContent = "Anciens " + libellePromos(c.promos);
+  $("#h-edition").textContent = c.edition;
+  $("#i-vecu").textContent = c.promos.length === 1 ? "la " + c.promos[0] : "l'Executive Master";
+  $("#i-promo").textContent = c.promoEnCours;
+  $("#i-blocs").textContent = MAX_BLOCS_PAR_PERSONNE === 1
+    ? "Revenez sur un bloc de compétences."
+    : `Revenez sur un à ${nombre(MAX_BLOCS_PAR_PERSONNE)} blocs de compétences.`.replace("un à deux", "un ou deux");
+  $("#p-max").textContent = `${MAX_BLOCS_PAR_PERSONNE} bloc${MAX_BLOCS_PAR_PERSONNE>1?"s":""} maximum par personne`;
+  const total = MAX_TITULAIRES + MAX_REMPLACANTS;
+  $("#p-places").textContent = `${total} places par bloc`;
+  $("#p-repartition").textContent = `${MAX_TITULAIRES} titulaire${MAX_TITULAIRES>1?"s":""} + ${MAX_REMPLACANTS} remplaçant${MAX_REMPLACANTS>1?"s":""}`;
+  document.title = `Anciens ${libellePromos(c.promos)} — Inscription aux blocs ${c.edition}`;
+  const sel = $("#promo");
+  sel.innerHTML = c.promos.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  $("#bloc-promo").style.display = c.promos.length > 1 ? "block" : "none";
+  if (!c.ouvert){ $("#form").style.display = "none"; $("#ferme").style.display = "block"; }
+}
+
+async function chargerEtat(){
+  if (!SCRIPT_URL){ $("#demo").style.display = "block"; appliquerConfig(); render(); return; }
+  try{
+    const r = await fetch(SCRIPT_URL + "?action=etat");
+    const d = await r.json();
+    if (d.ok){
+      etat = d.etat;
+      CONFIG = d.config;
+      MAX_TITULAIRES = d.config.maxTitulaires;
+      MAX_REMPLACANTS = d.config.maxRemplacants;
+      MAX_BLOCS_PAR_PERSONNE = d.config.maxBlocs;
+      if (d.programme && d.programme.length) BLOCS = d.programme;
+    }
+  }catch(e){ console.error(e); }
+  appliquerConfig();
+  render();
+}
+
+/* Simulation locale tant que le script n'est pas branché */
+function simuler(payload){
+  const resultats = payload.blocs.map(id => {
+    const c = etat[id] = etat[id] || {titulaires:0, remplacants:0};
+    if (c.titulaires < MAX_TITULAIRES){ c.titulaires++; return {bloc:id, statut:"titulaire"}; }
+    if (c.remplacants < MAX_REMPLACANTS){ c.remplacants++; return {bloc:id, statut:"remplaçant"}; }
+    return {bloc:id, statut:"complet"};
+  });
+  return {ok:true, resultats, etat};
+}
+
+const LIBELLES = {
+  "titulaire":   ['s-titulaire',  "inscrit·e comme <b>titulaire</b>"],
+  "remplaçant":  ['s-remplacant', "inscrit·e comme <b>remplaçant·e</b>"],
+  "complet":     ['s-complet',    "complet, inscription non enregistrée"],
+  "deja_inscrit":['s-deja',       "vous êtes déjà inscrit·e sur ce bloc"],
+  "limite":      ['s-deja',       "non enregistré : vous avez atteint le nombre maximum de blocs"]
+};
+
+$("#form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const nom = $("#nom").value.trim(), email = $("#email").value.trim().toLowerCase();
+  if (nom.length < 3) return message("Merci d'indiquer votre prénom et votre nom.", "err");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message("Merci d'indiquer un e-mail valide.", "err");
+  if (!selection.size) return message("Choisissez au moins un bloc.", "err");
+  if (!$("#engagement").checked) return message("La présence sur toutes les sessions du bloc est obligatoire. Merci de cocher l'engagement.", "err");
+  if (selection.size > MAX_BLOCS_PAR_PERSONNE) return message(`${MAX_BLOCS_PAR_PERSONNE} blocs maximum par personne.`, "err");
+
+  const payload = { nom, email, promo: $("#promo").value, engagement: $("#engagement").checked, blocs:[...selection].sort(), site: $("#site").value };
+  $("#btn").disabled = true; $("#btn").textContent = "Envoi en cours…";
+
+  try{
+    let d;
+    if (!SCRIPT_URL) d = simuler(payload);
+    else {
+      const r = await fetch(SCRIPT_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) });
+      d = await r.json();
+    }
+    if (!d.ok) throw new Error(d.erreur || "Erreur");
+    etat = d.etat || etat;
+    const lignes = d.resultats.map(x => {
+      const [cls, txt] = LIBELLES[x.statut] || ['', x.statut];
+      return `<li>Bloc ${x.bloc} : <span class="${cls}">${txt}</span></li>`;
+    }).join("");
+    const okAuMoinsUn = d.resultats.some(x => x.statut === "titulaire" || x.statut === "remplaçant");
+    message(`<b>${okAuMoinsUn ? "C'est noté. Merci " + esc(nom.split(" ")[0]) + "." : "Inscription non enregistrée."}</b><ul>${lignes}</ul>${okAuMoinsUn && SCRIPT_URL ? "<p style='margin:8px 0 0'>Un e-mail de confirmation vous est envoyé.</p>" : ""}`, okAuMoinsUn ? "ok" : "err");
+    selection.clear();
+    $("#engagement").checked = false;
+    render();
+  }catch(e){
+    message(esc(e.message === "Erreur" ? "Une erreur est survenue. Réessayez dans un instant." : e.message), "err");
+  }finally{
+    $("#btn").textContent = "Je m'inscris"; majChoix();
+  }
+});
+
+chargerEtat();
+</script>
+</body>
+</html>
